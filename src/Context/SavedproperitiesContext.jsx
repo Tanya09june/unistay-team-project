@@ -1,9 +1,21 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { properties, demoUser } from '../data/properties';
 
-const SavedPropertiesContext = createContext();
+const API_BASE = 'http://localhost:3000/api';
+const isObjectId = (val) => typeof val === 'string' && /^[0-9a-fA-F]{24}$/.test(val);
+
+const defaultContextValue = {
+    savedIds: demoUser.savedIds || [],
+    savedProperties: (properties || []).filter((p) => (demoUser.savedIds || []).includes(p.id)),
+    savedCount: (demoUser.savedIds || []).length,
+    toggleSave: () => {},
+    isSaved: (id) => (demoUser.savedIds || []).includes(id),
+};
+
+const SavedPropertiesContext = createContext(defaultContextValue);
 
 export function SavedPropertiesProvider({ children }) {
+    const userId = demoUser?._id || localStorage.getItem('unistay_user_id') || null;
     const [savedIds, setSavedIds] = useState(() => {
         const saved = localStorage.getItem('unistay_saved_properties');
         return saved ? JSON.parse(saved) : demoUser.savedIds;
@@ -48,5 +60,6 @@ export function SavedPropertiesProvider({ children }) {
 }
 
 export function useSavedProperties() {
-    return useContext(SavedPropertiesContext);
+    const context = useContext(SavedPropertiesContext);
+    return context || defaultContextValue;
 }
