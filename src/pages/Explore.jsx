@@ -1,5 +1,6 @@
+import { useState, useEffect } from "react";
 
-const properties = [
+const fallbackProperties = [
   {
     id: 1,
     name: "Otaniemi Timber Studio A2",
@@ -86,144 +87,213 @@ const properties = [
   }
 ];
 
-import { useState } from "react";
+const normalizeProperty = (item) => ({
+  id: item._id || item.id,
+  name: item.name || item.title || "Student Apartment",
+  location:
+      item.location ||
+      `${item.city || "Helsinki"}${item.zone ? ` • ${item.zone}` : ""}`,
+  price: item.price ?? 0,
+  type: item.type || "Studio",
+  furnished: item.furnished ?? true,
+  distance:
+      item.distance ||
+      (item.transit?.line && item.transit?.time
+          ? `${item.transit.time} via ${item.transit.line}`
+          : "Near public transit"),
+  tag: item.tag || (item.available === false ? "Unavailable" : "Available"),
+  description: item.description || "Student housing listing",
+  size: item.size || "Student Unit",
+  amenities: Array.isArray(item.amenities) ? item.amenities : ["WiFi", "Heating"],
+  image:
+      item.image ||
+      item.image_url ||
+      "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=700"
+});
 
 export default function Explore() {
+  const [listings, setListings] = useState(fallbackProperties);
   const [search, setSearch] = useState("");
   const [city, setCity] = useState("All Cities");
   const [saved, setSaved] = useState([]);
 
-  const filteredProperties = properties.filter((home) => {
+  useEffect(() => {
+    fetch("http://localhost:3000/api/properties")
+        .then((res) => res.json())
+        .then((data) => {
+          if (Array.isArray(data) && data.length > 0) {
+            setListings(data.map(normalizeProperty));
+          }
+        })
+        .catch((err) => {
+          console.error("Error fetching properties from backend:", err);
+        });
+  }, []);
+
+  const filteredProperties = listings.filter((home) => {
     const matchesSearch =
-      home.name.toLowerCase().includes(search.toLowerCase()) ||
-      home.location.toLowerCase().includes(search.toLowerCase());
+        home.name.toLowerCase().includes(search.toLowerCase()) ||
+        home.location.toLowerCase().includes(search.toLowerCase());
 
     const matchesCity =
-      city === "All Cities" || home.location.includes(city);
+        city === "All Cities" || home.location.includes(city);
 
     return matchesSearch && matchesCity;
   });
 
   const toggleSave = (id) => {
     setSaved((previous) =>
-      previous.includes(id)
-        ? previous.filter((item) => item !== id)
-        : [...previous, id]
+        previous.includes(id)
+            ? previous.filter((item) => item !== id)
+            : [...previous, id]
     );
   };
 
   return (
-    <div style={{
-      background: "#f8f6ed",
-      minHeight: "100vh",
-      padding: "30px",
-      color: "#203719"
-    }}>
-      <h1 style={{ fontSize: "42px" }}>
-        Find Your Next Home in Finland
-      </h1>
+      <div className="explore-page">
+        <div className="explore-container">
 
-      <p style={{ fontSize: "18px" }}>
-        Verified student apartments across Helsinki, Espoo and Vantaa.
-      </p>
-
-      <div style={{ margin: "25px 0" }}>
-        <input
-          type="text"
-          placeholder="Search by property or location..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={{
-            padding: "15px",
-            width: "100%",
-            maxWidth: "500px",
-            borderRadius: "10px",
-            border: "1px solid #ddd"
-          }}
-        />
-      </div>
-
-      <div style={{ marginBottom: "25px" }}>
-        {["All Cities", "Helsinki", "Espoo", "Vantaa"].map((item) => (
-          <button
-            key={item}
-            onClick={() => setCity(item)}
-            style={{
-              padding: "12px 20px",
-              margin: "5px",
-              borderRadius: "25px",
-              border: "none",
-              cursor: "pointer",
-              background: city === item ? "#304725" : "#e9e6da",
-              color: city === item ? "white" : "#203719"
-            }}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-
-      <h2>Showing {filteredProperties.length} verified student homes</h2>
-
-      <div style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-        gap: "25px"
-      }}>
-        {filteredProperties.map((home) => (
-          <div key={home.id} style={{
-            background: "white",
-            borderRadius: "15px",
-            overflow: "hidden",
-            boxShadow: "0 3px 12px #00000012"
-          }}>
-            <img
-              src={home.image}
-              alt={home.name}
-              style={{
-                width: "100%",
-                height: "220px",
-                objectFit: "cover"
-              }}
-            />
-
-            <div style={{ padding: "20px" }}>
-              <span>{home.type}</span>
-
-              <h2>{home.name}</h2>
-
-              <p>{home.location}</p>
-
-              <h1>€{home.price} <small>/ month</small></h1>
-
-              <p>{home.description}</p>
-
-              <p>{home.size}</p>
-
-              <p>{home.distance}</p>
-
-              <p><b>{home.tag}</b></p>
-
-              <p>{home.amenities.join(" • ")}</p>
-
-              <button
-                onClick={() => toggleSave(home.id)}
-                style={{
-                  padding: "12px",
-                  width: "100%",
-                  background: "#304725",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "8px",
-                  cursor: "pointer"
-                }}
-              >
-                {saved.includes(home.id) ? "♥ Saved" : "♡ Save Flat"}
-              </button>
+          {/* 2. Hero Section – Center Alignment */}
+          <section className="explore-hero-section">
+            {/* Small orange decorative element */}
+            <div className="hero-decorative-badge">
+              <span className="hero-badge-dot"></span>
+              <span>Student Living in Finland</span>
+              <span className="hero-badge-sparkle">✦</span>
             </div>
+
+            {/* Centered Main Heading */}
+            <h1 className="explore-hero-heading">
+              Find Your Next Home in Finland
+              <span className="hero-heading-dot">.</span>
+            </h1>
+
+            {/* Centered Subtitle */}
+            <p className="explore-hero-subtitle">
+              Verified student apartments across Helsinki, Espoo and Vantaa.
+            </p>
+
+            {/* Centered Search Bar */}
+            <div className="explore-search-wrapper">
+              <div className="explore-search-box">
+              <span className="material-symbols-outlined search-box-icon">
+                search
+              </span>
+                <input
+                    type="text"
+                    placeholder="Search by property name or location..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="explore-search-input"
+                    aria-label="Search by property name or location"
+                />
+                {search && (
+                    <button
+                        type="button"
+                        onClick={() => setSearch("")}
+                        className="search-clear-btn"
+                        title="Clear search"
+                        aria-label="Clear search query"
+                    >
+                  <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
+                    close
+                  </span>
+                    </button>
+                )}
+              </div>
+            </div>
+
+            {/* Centered City Selection Buttons */}
+            <div className="explore-city-filters">
+              {["All Cities", "Helsinki", "Espoo", "Vantaa"].map((item) => (
+                  <button
+                      key={item}
+                      type="button"
+                      onClick={() => setCity(item)}
+                      className={`city-filter-btn ${city === item ? "active" : ""}`}
+                  >
+                    <span className="city-filter-dot"></span>
+                    {item}
+                  </button>
+              ))}
+            </div>
+          </section>
+
+          {/* Results Bar */}
+          <div className="results-header-bar">
+            <h2 className="results-count-title">
+              Showing {filteredProperties.length} verified student homes
+            </h2>
+            <span className="results-count-badge">
+            {city}
+          </span>
           </div>
-        ))}
+
+          {/* Property Grid */}
+          <div className="explore-property-grid">
+            {filteredProperties.map((home) => {
+              const isSaved = saved.includes(home.id);
+              return (
+                  <article key={home.id} className="property-card-item">
+                    <div className="card-image-wrap">
+                      <img
+                          src={home.image}
+                          alt={home.name}
+                          className="card-img"
+                          loading="lazy"
+                      />
+                      <span className="card-tag-badge">{home.tag}</span>
+                      <span className="card-type-badge">{home.type}</span>
+                    </div>
+
+                    <div className="card-content">
+                      <div className="card-price-row">
+                        <div>
+                          <span className="card-price">€{home.price}</span>
+                          <span className="card-price-period">/ month</span>
+                        </div>
+                      </div>
+
+                      <h3 className="card-title">{home.name}</h3>
+
+                      <p className="card-location">
+                    <span className="material-symbols-outlined" style={{ fontSize: '15px', color: '#F07828' }}>
+                      location_on
+                    </span>
+                        {home.location}
+                      </p>
+
+                      <p className="card-desc">{home.description}</p>
+
+                      <div className="card-specs-row">
+                        <span>📐 {home.size}</span>
+                        <span>🚇 {home.distance}</span>
+                      </div>
+
+                      <p className="card-amenities">
+                        {home.amenities.join(" • ")}
+                      </p>
+
+                      <button
+                          type="button"
+                          onClick={() => toggleSave(home.id)}
+                          className={`card-save-btn ${isSaved ? "is-saved" : ""}`}
+                          aria-label={isSaved ? "Saved flat" : "Save flat"}
+                      >
+                    <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
+                      {isSaved ? "favorite" : "favorite_border"}
+                    </span>
+                        {isSaved ? "Saved" : "Save Flat"}
+                      </button>
+                    </div>
+                  </article>
+              );
+            })}
+          </div>
+
+        </div>
       </div>
-    </div>
   );
 }
+
+
