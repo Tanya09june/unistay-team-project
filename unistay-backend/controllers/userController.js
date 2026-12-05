@@ -1,9 +1,16 @@
 import crypto from 'crypto';
 import User from '../models/userModel.js';
 
+// Helper to hash password using standard SHA-256
 const hashPassword = (password) => {
     return crypto.createHash('sha256').update(password).digest('hex');
 };
+
+/**
+ * @desc    Register a new student user
+ * @route   POST /api/users/register
+ * @access  Public
+ */
 export const registerUser = async (req, res, next) => {
     try {
         const { name, email, password, university, haka_verified } = req.body;
@@ -41,6 +48,12 @@ export const registerUser = async (req, res, next) => {
         next(error);
     }
 };
+
+/**
+ * @desc    Authenticate user & log in
+ * @route   POST /api/users/login
+ * @access  Public
+ */
 export const loginUser = async (req, res, next) => {
     try {
         const { email, password } = req.body;
@@ -68,6 +81,12 @@ export const loginUser = async (req, res, next) => {
         next(error);
     }
 };
+
+/**
+ * @desc    Get user profile by ID
+ * @route   GET /api/users/:id
+ * @access  Public
+ */
 export const getUserProfile = async (req, res, next) => {
     try {
         const user = await User.findById(req.params.id).select('-password_hash');
@@ -80,6 +99,12 @@ export const getUserProfile = async (req, res, next) => {
         next(error);
     }
 };
+
+/**
+ * @desc    Update user profile by ID
+ * @route   PUT /api/users/:id
+ * @access  Public
+ */
 export const updateUserProfile = async (req, res, next) => {
     try {
         const updateData = { ...req.body };
