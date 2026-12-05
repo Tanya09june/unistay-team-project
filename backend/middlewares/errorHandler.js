@@ -1,19 +1,17 @@
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
+/**
+ * Centralized Express Error Handling Middleware
+ */
+const errorHandler = (err, req, res, next) => {
+    // Determine appropriate status code
+    const statusCode =
+        res.statusCode && res.statusCode !== 200
+            ? res.statusCode
+            : err.statusCode || 500;
 
-dotenv.config();
-
-
-const MONGO_URI = process.env.MONGO_URI;
-
-const connectDB = async () => {
-    try {
-        await mongoose.connect(MONGO_URI );
-        console.log('✅ MongoDB connected');
-    } catch (err) {
-        console.error('❌ MongoDB connection error:', err);
-        process.exit(1); // Exit process with failure
-    }
+    res.status(statusCode).json({
+        message: err.message || 'Server Error',
+        stack: process.env.NODE_ENV === 'production' ? null : err.stack
+    });
 };
 
-export default connectDB;
+export default errorHandler;
