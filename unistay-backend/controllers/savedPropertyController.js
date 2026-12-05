@@ -45,3 +45,20 @@ export const toggleSaveProperty = async (req, res, next) => {
         next(error);
     }
 };
+export const removeSavedProperty = async (req, res, next) => {
+    try {
+        const removed = await SavedProperty.findByIdAndDelete(req.params.id);
+
+        if (!removed) {
+            res.status(404);
+            throw new Error(`Saved property bookmark with ID ${req.params.id} not found`);
+        }
+
+        res.status(200).json({
+            message: 'Saved property removed successfully',
+            id: req.params.id
+        });
+    } catch (error) {
+        next(error);
+    }
+};
