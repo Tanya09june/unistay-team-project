@@ -1,5 +1,10 @@
 import SavedProperty from '../models/savedPropertyModel.js';
 
+/**
+ * @desc    Get all saved accommodations for a user
+ * @route   GET /api/saved/:userId
+ * @access  Public
+ */
 export const getSavedPropertiesByUser = async (req, res, next) => {
     try {
         const { userId } = req.params;
@@ -13,6 +18,12 @@ export const getSavedPropertiesByUser = async (req, res, next) => {
         next(error);
     }
 };
+
+/**
+ * @desc    Toggle save/bookmark a property for a user
+ * @route   POST /api/saved/toggle
+ * @access  Public
+ */
 export const toggleSaveProperty = async (req, res, next) => {
     try {
         const { user_id, property_id } = req.body;
@@ -45,6 +56,12 @@ export const toggleSaveProperty = async (req, res, next) => {
         next(error);
     }
 };
+
+/**
+ * @desc    Remove a saved property bookmark by bookmark ID
+ * @route   DELETE /api/saved/:id
+ * @access  Public
+ */
 export const removeSavedProperty = async (req, res, next) => {
     try {
         const removed = await SavedProperty.findByIdAndDelete(req.params.id);
