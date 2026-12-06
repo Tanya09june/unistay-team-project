@@ -21,6 +21,20 @@ export function SavedPropertiesProvider({ children }) {
         return saved ? JSON.parse(saved) : demoUser.savedIds;
     });
     const [dbSavedDocs, setDbSavedDocs] = useState([]);
+    const [apiProperties, setApiProperties] = useState([]);
+
+    useEffect(() => {
+        fetch(`${API_BASE}/properties`)
+            .then((res) => res.json())
+            .then((data) => {
+                if (Array.isArray(data)) {
+                    setApiProperties(data);
+                }
+            })
+            .catch((err) => {
+                console.error('Error fetching properties for saved catalog:', err);
+            });
+    }, []);
 
     useEffect(() => {
         localStorage.setItem(
