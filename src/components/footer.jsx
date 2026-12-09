@@ -33,12 +33,7 @@ export default function Footer() {
                         Nordic student housing finder and tenancy guide for the Helsinki Metropolitan Region
                         (Helsinki, Espoo, Vantaa). Verified student apartments, zero hidden fees, and transparent rental contracts.
                     </p>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--color-primary)', fontWeight: 600 }}>
-            <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
-              security
-            </span>
-                        Protected by Finnish Escrow &amp; Tenancy Protection
-                    </div>
+
                 </div>
 
                 {/* Column 2: Navigation & Tools */}
@@ -83,7 +78,7 @@ export default function Footer() {
 
             <div className="footer-bottom">
                 <div>
-                    © {new Date().getFullYear()} UniStay Finland. Designed for higher education scholars in the Capital Region.
+                    UniStay Finland. Designed for higher education scholars in the Capital Region.
                 </div>
                 <div style={{ display: 'flex', gap: '16px' }}>
                     <span>Demo Account: Tanya</span>
